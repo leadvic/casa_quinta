@@ -48,7 +48,8 @@ def scrape_source(src_dict: dict, uf: float, dry_run: bool = False, limit: int |
     src = Source(**src_dict)
     t0 = time.monotonic()
     res = {"id": src.id, "name": src.name, "status": "ok", "discovered": 0, "seen": 0, "new": 0,
-           "updated": 0, "skipped_fresh": 0, "rejected": Counter(), "errors": 0, "error_samples": [],
+           "updated": 0, "skipped_fresh": 0, "rejected": Counter(), "errors": 0, "discover_errors": 0,
+           "error_samples": [],
            "pages": 0, "requests": 0, "robots_blocked": 0, "deactivated": 0, "prev_seen": None,
            "duration_s": 0.0, "fatal": None}
     fetcher = Fetcher(respect_robots=src.respect_robots and settings.respect_robots, insecure=src.insecure)
@@ -83,7 +84,7 @@ def _run(src: Source, uf: float, fetcher: Fetcher, conn, res: dict, dry_run: boo
         raise
     res["discovered"] = len(disc.urls)
     res["pages"] = disc.pages
-    res["errors"] += len(disc.errors)
+    res["discover_errors"] = len(disc.errors)
     res["error_samples"] += disc.errors[:3]
     urls = disc.urls[:limit] if limit else disc.urls
 
@@ -229,7 +230,9 @@ def _run(src: Source, uf: float, fetcher: Fetcher, conn, res: dict, dry_run: boo
             res["deactivated"] = sum(1 for r in cur if not r["active"])
     if res["errors"] and res["errors"] >= max(10, 0.5 * max(1, len(to_fetch))):
         res["status"] = "error"
-        res["fatal"] = res["fatal"] or f"{res['errors']} de {len(to_fetch)} fichas fallaron"
+        res["fatal"] = res["fatal"] or (
+            f"{res['errors']} de {len(to_fetch)} fichas fallaron" if to_fetch
+            else f"{res['errors']} fichas fallaron")
 
 
 def _flush(conn, rows: list[dict], reject_rows: list[tuple], res: dict):
@@ -256,7 +259,8 @@ def _flush(conn, rows: list[dict], reject_rows: list[tuple], res: dict):
 
 def _save_status(conn, src: Source, res: dict):
     ok = res["status"] in ("ok", "partial", "empty")
-    err = res["fatal"] or (" | ".join(res["error_samples"][:3]) if res["errors"] else None)
+    err = res["fatal"] or (" | ".join(res["error_samples"][:3])
+                           if (res["errors"] or res.get("discover_errors")) else None)
     conn.execute(
         "UPDATE sources SET last_run_at = now(), last_status = %s, last_error = %s, last_duration_s = %s, "
         "prev_seen = CASE WHEN %s THEN last_seen ELSE prev_seen END, "

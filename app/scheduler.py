@@ -7,7 +7,7 @@ import signal
 import threading
 from zoneinfo import ZoneInfo
 
-from . import db, log
+from . import db, dedup, log
 from .run import run_all
 from .settings import settings
 
@@ -38,6 +38,21 @@ def main():
     signal.signal(signal.SIGINT, lambda *_: _stop.set())
     db.migrate()
     with db.connect() as conn:
+        locked = conn.execute("SELECT pg_try_advisory_lock(777) AS ok").fetchone()["ok"]
+        try:
+            if locked:
+                # Un reinicio a mitad de corrida la deja abierta y la UI muestra "Actualizando…" para siempre.
+                conn.execute("UPDATE scrape_runs SET finished_at = now(), status = 'interrumpido' "
+                             "WHERE finished_at IS NULL")
+                if conn.execute("SELECT 1 FROM listings WHERE active AND property_id IS NULL "
+                                "AND comuna IS NOT NULL AND ptype IS NOT NULL LIMIT 1").fetchone():
+                    try:
+                        _log.info("Reconstruyendo propiedades desde avisos existentes: %s", dedup.rebuild(conn))
+                    except Exception:  # noqa: BLE001 - no impedir que arranque el planificador
+                        _log.exception("No se pudieron reconstruir las propiedades al arrancar")
+        finally:
+            if locked:
+                conn.execute("SELECT pg_advisory_unlock(777)")
         n = conn.execute("SELECT count(*) AS n FROM properties").fetchone()["n"]
     if settings.run_on_start == "always" or (settings.run_on_start == "auto" and n == 0):
         _log.info("Base vacía: se ejecuta una corrida inicial ahora")

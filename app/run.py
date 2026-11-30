@@ -163,8 +163,9 @@ def _log_source(r: dict) -> None:
         _log.warning("%s — incompleta: se alcanzó SOURCE_TIMEOUT_MINUTES", base)
     elif r["status"] == "empty":
         _log.warning("%s — sin avisos válidos (revisar preset o URL de inicio)", base)
-    elif r.get("errors"):
-        _log.warning("%s — %d fichas con error, ej.: %s", base, r["errors"],
+    elif r.get("errors") or r.get("discover_errors"):
+        _log.warning("%s — %d errores de descarga, ej.: %s", base,
+                     r.get("errors", 0) + r.get("discover_errors", 0),
                      " | ".join(str(s)[:200] for s in r.get("error_samples", [])[:2]))
     else:
         _log.debug("%s", base)

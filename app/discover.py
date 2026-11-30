@@ -57,6 +57,9 @@ def _canon(u: str) -> str:
 
 
 def _links(doc, base: str) -> list[tuple[str, str, str]]:
+    base_el = doc.find(".//base[@href]")
+    if base_el is not None:
+        base = urljoin(base, (base_el.get("href") or "").strip())
     out = []
     for a in doc.iter("a"):
         href = (a.get("href") or "").strip()
