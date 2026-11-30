@@ -16,6 +16,7 @@ RUN pip install -r requirements.txt
 #   docker compose build --build-arg INSTALL_BROWSER=false   (y ENABLE_BROWSER=false en .env)
 ARG INSTALL_BROWSER=true
 RUN if [ "$INSTALL_BROWSER" = "true" ]; then \
+      apt-get update && apt-get install -y --no-install-recommends libatomic1 && \
       pip install playwright==1.65.2 && playwright install --with-deps chromium && \
       rm -rf /var/lib/apt/lists/* ; \
     fi
