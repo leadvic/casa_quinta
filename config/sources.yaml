@@ -1,0 +1,767 @@
+# Fuentes de CasaQuinta (generado desde el mapeo de nov-2026; edítalo libremente).
+#
+# Campos por fuente:
+#   name, base          nombre y URL raíz del sitio
+#   preset              generic | wordpress | spa | tp_site | toppropiedades | portalinmobiliario |
+#                       chilepropiedades | yapo | economicos | asp | wasi | kiteprop | convecta
+#   enabled             false para desactivarla sin borrarla
+#   start               URLs de inicio para explorar (por defecto: base)
+#   templates           URLs con {comuna} / {comuna_q} / {tipo}, se expanden a las 38 comunas
+#   paginate            {style: desde|lastnum|suffix|path|query, ...}
+#   detail              regex de URL de ficha (por defecto, una regex genérica)
+#   sitemap, wp_api     usar sitemap.xml / API REST de WordPress para descubrir fichas
+#   render              true = descargar con Chromium (sitios SPA)
+#   respect_robots      false = ignorar robots.txt (por defecto se respeta)
+#   max_pages, max_details  límites por fuente
+#
+# Prueba una fuente sin escribir en la base:  docker compose run --rm scraper python -m app test-source <id>
+
+sources:
+- name: Portal Inmobiliario
+  preset: portalinmobiliario
+  base: https://www.portalinmobiliario.com
+  id: portal-inmobiliario
+  notes: Mismo catálogo que Mercado Libre Inmuebles (IDs MLC). Volumen alto; anti-bot frecuente.
+- name: Yapo
+  preset: yapo
+  base: https://www.yapo.cl
+  id: yapo
+- name: Chilepropiedades
+  preset: chilepropiedades
+  base: https://chilepropiedades.cl
+  id: chilepropiedades
+- name: Top Propiedades (perfiles de corredoras)
+  preset: toppropiedades
+  base: https://www.toppropiedades.cl
+  id: toppropiedades
+  start:
+  - https://www.toppropiedades.cl/corredora/182
+  - https://www.toppropiedades.cl/corredora/2205
+  - https://www.toppropiedades.cl/corredora/1173
+  - https://www.toppropiedades.cl/corredora/1517
+  - https://www.toppropiedades.cl/corredora/2070
+  - https://www.toppropiedades.cl/corredora/702
+  - https://www.toppropiedades.cl/corredora/3100
+  - https://www.toppropiedades.cl/corredora/1298
+  - https://www.toppropiedades.cl/corredora/2127
+  - https://www.toppropiedades.cl/corredora/3186
+  - https://www.toppropiedades.cl/corredora/2688
+  - https://www.toppropiedades.cl/corredora/499
+  - https://www.toppropiedades.cl/corredora/3397
+  - https://www.toppropiedades.cl/corredora/1955
+  - https://www.toppropiedades.cl/corredora/255
+  - https://www.toppropiedades.cl/corredora/3410
+  - https://www.toppropiedades.cl/corredora/1496
+  - https://www.toppropiedades.cl/corredora/2944
+  - https://www.toppropiedades.cl/corredora/581
+  - https://www.toppropiedades.cl/corredora/3345
+  - https://www.toppropiedades.cl/corredora/2804
+  - https://www.toppropiedades.cl/corredora/2507
+  - https://www.toppropiedades.cl/corredora/1285
+  - https://www.toppropiedades.cl/corredora/1841
+  - https://www.toppropiedades.cl/corredora/1525
+  - https://www.toppropiedades.cl/corredora/5
+  - https://www.toppropiedades.cl/corredora/2179
+  - https://www.toppropiedades.cl/corredora/3541
+  - https://www.toppropiedades.cl/corredora/188
+  - https://www.toppropiedades.cl/corredora/2040
+  - https://www.toppropiedades.cl/corredora/830
+  - https://www.toppropiedades.cl/corredora/1369
+  - https://www.toppropiedades.cl/corredora/2711
+  - https://www.toppropiedades.cl/corredora/371
+  - https://www.toppropiedades.cl/corredora/2314
+  - https://www.toppropiedades.cl/corredora/3609
+  - https://www.toppropiedades.cl/corredora/1679
+  - https://www.toppropiedades.cl/corredora/3498
+  - https://www.toppropiedades.cl/corredora/1724
+  - https://www.toppropiedades.cl/corredora/1370
+  - https://www.toppropiedades.cl/corredora/3499
+  - https://www.toppropiedades.cl/corredora/2167
+  - https://www.toppropiedades.cl/corredora/3476
+  - https://www.toppropiedades.cl/corredora/895
+  - https://www.toppropiedades.cl/corredora/3505
+  - https://www.toppropiedades.cl/corredora/1349
+  - https://www.toppropiedades.cl/corredora/3457
+  - https://www.toppropiedades.cl/corredora/3251
+  - https://www.toppropiedades.cl/corredora/2977
+  - https://www.toppropiedades.cl/corredora/2578
+  - https://www.toppropiedades.cl/corredora/3466
+  - https://www.toppropiedades.cl/corredora/3367
+  - https://www.toppropiedades.cl/corredora/2713
+  - https://www.toppropiedades.cl/corredora/2355
+  - https://www.toppropiedades.cl/corredora/3206
+  - https://www.toppropiedades.cl/corredora/1932
+  - https://www.toppropiedades.cl/corredora/393
+  - https://www.toppropiedades.cl/corredora/3423
+  - https://www.toppropiedades.cl/corredora/1091
+  - https://www.toppropiedades.cl/corredora/3514
+  - https://www.toppropiedades.cl/corredora/3567
+  - https://www.toppropiedades.cl/corredora/295
+  - https://www.toppropiedades.cl/corredora/3575
+  - https://www.toppropiedades.cl/corredora/3378
+  - https://www.toppropiedades.cl/corredora/3456
+  - https://www.toppropiedades.cl/corredora/3364
+  - https://www.toppropiedades.cl/corredora/3376
+  - https://www.toppropiedades.cl/corredora/3333
+  - https://www.toppropiedades.cl/corredora/1571
+  - https://www.toppropiedades.cl/corredora/822
+  - https://www.toppropiedades.cl/corredora/3460
+  - https://www.toppropiedades.cl/corredora/3444
+  - https://www.toppropiedades.cl/corredora/3385
+  - https://www.toppropiedades.cl/corredora/3599
+  - https://www.toppropiedades.cl/corredora/2430
+  - https://www.toppropiedades.cl/corredora/3437
+  - https://www.toppropiedades.cl/corredora/3595
+  - https://www.toppropiedades.cl/corredora/3471
+  - https://www.toppropiedades.cl/corredora/3366
+  - https://www.toppropiedades.cl/corredora/3483
+  - https://www.toppropiedades.cl/corredora/3429
+  - https://www.toppropiedades.cl/corredora/2444
+  - https://www.toppropiedades.cl/corredora/3368
+  - https://www.toppropiedades.cl/corredora/3525
+  - https://www.toppropiedades.cl/corredora/3288
+  - https://www.toppropiedades.cl/corredora/870
+  - https://www.toppropiedades.cl/corredora/1100
+  - https://www.toppropiedades.cl/corredora/2506
+  - https://www.toppropiedades.cl/corredora/53
+  - https://www.toppropiedades.cl/corredora/199
+  - https://www.toppropiedades.cl/corredora/3126
+  - https://www.toppropiedades.cl/corredora/2693
+  - https://www.toppropiedades.cl/corredora/333
+  - https://www.toppropiedades.cl/corredora/3326
+  - https://www.toppropiedades.cl/corredora/777
+  - https://www.toppropiedades.cl/corredora/453
+  - https://www.toppropiedades.cl/corredora/236
+  - https://www.toppropiedades.cl/corredora/171
+  - https://www.toppropiedades.cl/corredora/122
+  - https://www.toppropiedades.cl/corredora/2843
+  - https://www.toppropiedades.cl/corredora/2164
+  - https://www.toppropiedades.cl/corredora/3443
+  - https://www.toppropiedades.cl/corredora/3382
+  - https://www.toppropiedades.cl/corredora/3489
+  - https://www.toppropiedades.cl/corredora/1079
+  - https://www.toppropiedades.cl/corredora/271
+  - https://www.toppropiedades.cl/corredora/1501
+  notes: Directorio /corredores/valparaiso + perfiles conocidos. Cubre también los sitios hechos por TP.
+- name: Economicos.cl
+  preset: economicos
+  base: https://www.economicos.cl
+  id: economicos
+- name: Propiedades Emol
+  preset: generic
+  base: https://www.propiedades.emol.com
+  id: propiedades-emol
+  templates:
+  - https://www.propiedades.emol.com/propiedades/buscar?o=Venta&tp={tipo}&c={comuna_q}
+  tipo_map:
+    casa: Casa
+    departamento: Departamento
+  sitemap: false
+  max_pages: 150
+- name: Banca Propiedades
+  preset: generic
+  base: https://www.bancapropiedades.cl
+  id: banca-propiedades
+  templates:
+  - https://www.bancapropiedades.cl/listado/region-valparaiso/{comuna}
+  sitemap: false
+  max_pages: 120
+- name: iCasas
+  preset: generic
+  base: https://www.icasas.cl
+  id: icasas
+  sitemap: false
+  max_pages: 120
+  start:
+  - https://www.icasas.cl/venta/casas/valparaiso
+  - https://www.icasas.cl/venta/departamentos/valparaiso
+  - https://www.icasas.cl/venta/departamentos/valparaiso/vina-mar/f_2-dormitorios
+- name: TocToc
+  preset: spa
+  base: https://www.toctoc.com
+  id: toctoc
+  max_pages: 40
+  notes: 'SPA: requiere navegador. Ajustar URLs de inicio si queda vacía.'
+- name: Goplaceit
+  preset: spa
+  base: https://www.goplaceit.com
+  id: goplaceit
+  max_pages: 40
+- name: Bienesonline
+  preset: generic
+  base: https://www.bienesonline.cl
+  id: bienesonline
+  max_pages: 60
+- name: Enlace Inmobiliario (BancoEstado)
+  preset: generic
+  base: https://bancoestado.enlaceinmobiliario.cl
+  id: enlace-inmobiliario
+  notes: 'Proyectos nuevos: precio ''desde''.'
+- name: Portal PM
+  preset: generic
+  base: https://www.portalpm.cl
+  id: portal-pm
+  start:
+  - https://www.portalpm.cl/departamentos-en-venta/concon-valparaiso/
+  - https://www.portalpm.cl/departamentos-en-venta/vina-del-mar-valparaiso/
+  - https://www.portalpm.cl/departamentos-en-venta/valparaiso-valparaiso/
+  - https://www.portalpm.cl/departamentos-en-venta/quilpue-valparaiso/
+  - https://www.portalpm.cl/departamentos-en-venta/villa-alemana-valparaiso/
+  - https://www.portalpm.cl/departamentos-en-venta/puchuncavi-valparaiso/
+- name: COPROCH (avisos de socios)
+  preset: wordpress
+  base: https://www.coproch.cl
+  id: coproch
+- name: CPVAL (avisos de socios)
+  preset: wordpress
+  base: https://cpval.cl
+  id: cpval
+  start:
+  - https://cpval.cl/corredores
+- name: Click Corredores
+  preset: generic
+  base: https://clickcorredores.cl
+  id: click-corredores
+- name: Global Brokers
+  preset: generic
+  base: https://globalbrokers.cl
+  id: global-brokers
+- name: Mercado Libre Inmuebles
+  preset: generic
+  base: https://listado.mercadolibre.cl
+  enabled: false
+  id: mercado-libre
+  notes: 'Desactivada: mismo catálogo que Portal Inmobiliario.'
+- name: Capital Remates
+  preset: generic
+  base: https://capitalremates.cl/remates/region/valparaiso
+  enabled: false
+  notes: 'Remates judiciales: no es venta tradicional. Activar si interesa.'
+- name: Remates Inmobiliarios
+  preset: generic
+  base: https://www.rematesinmobiliarios.cl/remates/region-valparaiso/
+  enabled: false
+  notes: 'Remates judiciales: no es venta tradicional. Activar si interesa.'
+- name: Busca Tu Remate
+  preset: generic
+  base: https://www.buscaturemate.cl/remates/comuna/vina-del-mar
+  enabled: false
+  notes: 'Remates judiciales: no es venta tradicional. Activar si interesa.'
+- name: Propiedades Viña Limitada
+  preset: tp_site
+  base: https://www.propiedadesvina.cl
+- name: Zumelzu Propiedades
+  preset: tp_site
+  base: https://www.zumepropiedades.cl
+- name: AMA Propiedades
+  preset: tp_site
+  base: https://www.amapropiedades.cl
+- name: Portezuelo Propiedades
+  preset: tp_site
+  base: https://www.portezuelopropiedades.cl
+- name: Mar Poniente Propiedades
+  preset: tp_site
+  base: https://www.marponientepropiedades.cl
+- name: P&L Propiedades
+  preset: tp_site
+  base: https://www.pylpropiedades.cl
+- name: IngresaProp
+  preset: tp_site
+  base: https://www.ingresaprop.cl
+- name: Gohome
+  preset: tp_site
+  base: https://www.gohome.cl
+- name: Agustina Propiedades
+  preset: tp_site
+  base: https://www.agustinapropiedades.cl
+- name: Inés Salazar Propiedades
+  preset: tp_site
+  base: https://www.inessalazarpropiedades.cl
+- name: Urmeneta Propiedades
+  preset: tp_site
+  base: https://www.urmenetapropiedades.cl
+- name: Bisquertt Propiedades
+  preset: tp_site
+  base: https://www.bisquerttpropiedades.cl
+- name: F y C Gestión Inmobiliaria
+  preset: tp_site
+  base: https://www.fycgestioninmobiliaria.cl
+- name: Homin Properties
+  preset: tp_site
+  base: https://www.hominpro.com
+- name: Grupo Capital Inmobiliario
+  preset: tp_site
+  base: https://www.grupocapitalchile.cl
+- name: 2L Propiedades
+  preset: tp_site
+  base: https://www.2lpropiedades.cl
+- name: Ruper Propiedades
+  preset: tp_site
+  base: https://www.ruperpropiedades.com
+- name: Fehu Propiedades
+  preset: tp_site
+  base: https://www.fehupropiedades.cl
+- name: Díaz Navarro Propiedades
+  preset: tp_site
+  base: https://www.inversionesdiaznavarro.cl
+- name: Casa Rincón Propiedades
+  preset: tp_site
+  base: https://www.casarinconpropiedades.cl
+- name: AsProp Corretaje
+  preset: tp_site
+  base: https://www.aspropcorretaje.cl
+- name: Mediador Inmobiliario
+  preset: tp_site
+  base: https://www.mediadorinmobiliario.cl
+- name: Abarca Propiedades
+  preset: tp_site
+  base: https://www.abarcapropiedades.cl
+- name: Paz Marina Propiedades
+  preset: tp_site
+  base: https://www.pazmarina.cl
+- name: Umbral Propiedades
+  preset: tp_site
+  base: https://www.umbralpropiedades.cl
+- name: MZ Realty
+  preset: tp_site
+  base: https://www.mzrealty.cl
+- name: Danton Propiedades
+  preset: tp_site
+  base: https://www.dantonpropiedades.cl
+- name: Urbano 21 Gestión Inmobiliaria
+  preset: tp_site
+  base: https://www.urbano21.cl
+- name: Siebald Propiedades
+  preset: tp_site
+  base: https://www.siebaldpropiedades.cl
+- name: Kavantu Propiedades
+  preset: wasi
+  base: https://kavantu.com
+- name: MK Corredores
+  preset: wasi
+  base: https://mkcorredores.cl
+- name: Divenggi Gestión Inmobiliaria
+  preset: wasi
+  base: https://divenggi.cl
+- name: Propiedades PYJ
+  preset: wasi
+  base: https://propiedadespyj.cl
+- name: Propiedades Sylvia Balbontín
+  preset: convecta
+  base: https://www.sylviabalbontin.cl
+- name: Vincit Propiedades
+  preset: convecta
+  base: https://vincitpropiedades.com
+- name: Nieny Propiedades
+  preset: convecta
+  base: https://www.nieny.cl
+- name: RED Real Estate en Chile
+  preset: kiteprop
+  base: https://redenchile.cl
+- name: Catherine Guerra Propiedades
+  preset: kiteprop
+  base: https://catherineguerra.kitepropcrm.com
+- name: Jofré Gestión Inmobiliaria
+  preset: asp
+  base: https://www.jofre.cl
+- name: Correa Pereira Propiedades
+  preset: asp
+  base: https://www.correapereira.cl
+- name: BS Propiedades
+  preset: asp
+  base: https://www.bspropiedades.cl
+- name: Brokers Inmobiliarios
+  preset: asp
+  base: https://www.brokersinmobiliarios.cl
+- name: Lorca Corredores
+  preset: wordpress
+  base: https://www.lorcacorredores.cl
+- name: Torres Propiedades
+  preset: wordpress
+  base: https://torrespropiedades.cl
+- name: Plenitud Propiedades
+  preset: wordpress
+  base: https://plenitudpropiedades.cl
+- name: Corredora Curauma
+  preset: wordpress
+  base: https://corredoracurauma.cl
+- name: Alto Poniente
+  preset: wordpress
+  base: https://altoponiente.cl
+- name: Luz María Correa Propiedades
+  preset: wordpress
+  base: https://luzmariacorreapropiedades.cl/sitio
+- name: Karen Propiedades
+  preset: wordpress
+  base: https://corredora.karenpropiedades.cl
+- name: El Roi Propiedades
+  preset: wordpress
+  base: https://elroipropiedades.cl
+- name: Reyes Propiedades
+  preset: wordpress
+  base: https://propiedadesreyes.cl
+- name: Costa Urbana Gestión Inmobiliaria
+  preset: wordpress
+  base: https://www.costaurbanapropiedades.cl
+- name: StockPro
+  preset: wordpress
+  base: https://www.stockpro.cl
+- name: Alaluf
+  preset: spa
+  base: https://alaluf.cl
+  start:
+  - https://alaluf.cl/buscar?obj=1&comuna=5109&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5101&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5103&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5801&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5804&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5102&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5105&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5107&orden=nuevas&dir=DESC&page=1
+  - https://alaluf.cl/buscar?obj=1&comuna=5802&orden=nuevas&dir=DESC&page=1
+  notes: SPA (requiere navegador). Códigos CUT de comuna en la URL.
+- name: Morel Propiedades
+  preset: spa
+  base: https://morelpropiedades.cl
+  start:
+  - https://morelpropiedades.cl/venta
+- name: Hound Propiedades
+  preset: generic
+  base: https://www.houndpropiedades.com
+  start:
+  - https://www.houndpropiedades.com/propiedades?tipo=venta
+  - https://www.houndpropiedades.com/propiedades?tipo=venta&cat=casa
+  - https://www.houndpropiedades.com/propiedades?tipo=venta&cat=departamento
+  detail: houndpropiedades\.com/propiedad/[^/?#]+
+- name: Engel & Völkers Reñaca
+  preset: generic
+  base: https://www.engelvoelkers.com/cl/en/shops/renaca
+  detail: /exposes/[0-9a-f-]{20,}
+  sitemap: false
+  max_pages: 40
+- name: RE/MAX Chile (oficinas V Región)
+  preset: generic
+  base: https://www.remax.cl
+  max_pages: 80
+  notes: 'Sitio nacional: la extracción descarta lo que no es de la región.'
+- name: Viel Propiedades
+  preset: generic
+  base: https://www.viel.cl
+- name: AVA7 Propiedades
+  preset: generic
+  base: https://ava7propiedades.cl
+- name: Propiedades Casablanca
+  preset: generic
+  base: https://propiedadescasablanca.cl
+  start:
+  - https://propiedadescasablanca.cl
+  - https://propiedadescasablanca.cl/venta-propiedades/
+- name: V&K Propiedades
+  preset: generic
+  base: https://vyk.cl
+- name: CIVI Propiedades
+  preset: generic
+  base: https://www.civi.cl
+- name: C&C Propiedades (Inmobiliaria CC)
+  preset: generic
+  base: https://www.inmobiliariacc.cl
+- name: Grupo Cueto
+  preset: generic
+  base: https://grupocueto.cl
+- name: Divergente Propiedades
+  preset: generic
+  base: https://divergentepropiedades.cl
+- name: Alonso Propiedades
+  preset: generic
+  base: https://www.alonsopropiedades.cl
+- name: CYO Propiedades
+  preset: generic
+  base: http://www.cyopropiedades.cl
+- name: Mandiola Propiedades
+  preset: generic
+  base: https://mandiolapropiedades.cl
+- name: Wilde Propiedades
+  preset: generic
+  base: https://www.ewilde.cl
+- name: LVA Propiedades
+  preset: generic
+  base: https://lvapropiedades.cl
+- name: Propiedades DNG
+  preset: generic
+  base: https://propiedadesdng.cl
+- name: Fernández Escobar Bienes Raíces
+  preset: generic
+  base: https://www.fernandezescobar.com
+- name: Dulce Costa Propiedades
+  preset: generic
+  base: https://dulcecosta.cl
+- name: Propiedades Bernier
+  preset: generic
+  base: https://www.propiedadesbernier.cl
+- name: Propiedades Costa
+  preset: generic
+  base: http://www.propiedadescosta.cl
+- name: Propiedades Berríos
+  preset: generic
+  base: https://propiedadesberrios.cl
+- name: Olivares & Oyarzún
+  preset: generic
+  base: https://olivaresyoyarzun.cl
+- name: BMI Propiedades
+  preset: generic
+  base: https://bmipropiedades.cl
+- name: Litoral Norte Propiedades
+  preset: generic
+  base: https://www.litoralnortepropiedades.cl
+- name: Lería Propiedades
+  preset: generic
+  base: https://www.leria.com
+- name: Inmobiliaria RVC
+  preset: generic
+  base: https://www.rvc.cl
+  start:
+  - https://www.rvc.cl
+  - https://www.rvc.cl/ciudad/vina-del-mar/
+- name: IVESA
+  preset: generic
+  base: https://www.ivesa.cl
+- name: Inmobiliaria Alborada
+  preset: generic
+  base: https://mialborada.cl
+- name: MD2 Inmobiliaria
+  preset: generic
+  base: https://www.md2.cl
+- name: Imagina
+  preset: generic
+  base: https://www.imagina.cl
+- name: Fusión Propiedades
+  preset: generic
+  base: https://fusionpropiedades.com
+- name: Ferreira Propiedades
+  preset: generic
+  base: https://ferreirapropiedades.cl
+- name: V Región Propiedades
+  preset: generic
+  base: http://www.vregionpropiedades.cl
+- name: Ehrenfeld Propiedades
+  preset: generic
+  base: https://www.ehpropiedades.cl
+- name: Propiedades Blanca & Asociados
+  preset: generic
+  base: https://www.propiedadesblanca.com
+- name: Leal Propiedades Quilpué
+  preset: generic
+  base: https://www.lealpropiedadesquilpue.cl
+- name: Propiedades Rossanna Angulo
+  preset: generic
+  base: https://www.propiedadesrossannaangulo.cl
+- name: JRM Propiedades
+  preset: generic
+  base: https://www.jrmpropiedades.cl
+- name: Costa y Mar
+  preset: generic
+  base: https://www.costaymar.cl
+- name: Schumacher Propiedades
+  preset: generic
+  base: https://www.schumacherpropiedades.cl
+- name: VEPRO Gestión Inmobiliaria
+  preset: generic
+  base: https://www.vepro.cl
+- name: Valdivieso Patrimonio
+  preset: generic
+  base: https://valdiviesopatrimonio.cl
+- name: Leeson Propiedades
+  preset: generic
+  base: https://www.leesonpropiedades.cl
+- name: Propiedades Bavestrello
+  preset: generic
+  base: https://propiedadesbavestrello.cl
+- name: Paniagua Propiedades
+  preset: generic
+  base: https://www.paniaguapropiedades.cl
+- name: Alicia Propiedades
+  preset: generic
+  base: http://www.aliciapropiedades.cl
+- name: FJ y FG Asesores
+  preset: generic
+  base: https://fjyfgasesores.cl
+- name: R3 Propiedades
+  preset: generic
+  base: https://r3propiedades.cl
+- name: MRB Propiedades
+  preset: generic
+  base: https://mrb-propiedades.webnode.cl
+- name: Soffia Propiedades
+  preset: generic
+  base: https://www.soffiapropiedades.cl
+- name: Propiedades Brito
+  preset: generic
+  base: https://www.propiedadesbrito.cl
+- name: Propiedades Franco
+  preset: generic
+  base: https://www.propiedadesfranco.cl
+- name: Propiedades Schwember
+  preset: generic
+  base: https://www.propiedadesschwember.cl
+- name: Builders Propiedades
+  preset: generic
+  base: https://www.bld.cl
+- name: Lux Propiedades
+  preset: generic
+  base: https://www.luxpro.cl
+- name: Luzma Propiedades
+  preset: generic
+  base: https://luzmapropiedades.cl
+- name: Profranco
+  preset: generic
+  base: https://profranco.com
+- name: Propiedades Ahumada
+  preset: generic
+  base: https://www.propiedadesahumada.cl
+- name: Selmann Propiedades
+  preset: generic
+  base: http://www.selmannpropiedades.cl
+- name: Alba Propiedades
+  preset: generic
+  base: https://www.albapropiedades.cl
+- name: Rojo Propiedades
+  preset: generic
+  base: https://www.rojopropiedades.cl
+- name: Propiedades Lira
+  preset: generic
+  base: http://propiedadeslira.cl
+- name: Estudio Serrano Propiedades
+  preset: generic
+  base: https://www.estudioserranopropiedades.cl
+- name: Lumina Propiedades
+  preset: generic
+  base: https://www.luminapropiedades.cl
+- name: Inmoval Propiedades
+  preset: generic
+  base: https://inmovalpropiedades.cl
+- name: Soanis Propiedades
+  preset: generic
+  base: http://www.soanispropiedades.cl
+- name: Ostornol Propiedades
+  preset: generic
+  base: http://www.ostornol.cl
+- name: Dr. Propiedades
+  preset: generic
+  base: http://www.drpropiedades.cl
+- name: Propiedades Meval
+  preset: generic
+  base: https://propiedadesmeval.cl
+- name: Villalobos Propiedades
+  preset: generic
+  base: https://www.villalobos.cl
+- name: Lopeleón Propiedades
+  preset: generic
+  base: https://lopeleonpropiedades.cl
+  start:
+  - https://lopeleonpropiedades.cl
+  - https://lopeleonpropiedades.cl/propiedades/
+- name: Portal Algarrobo Propiedades
+  preset: generic
+  base: https://www.portalalgarrobo.cl
+- name: Propiedades Prudham
+  preset: generic
+  base: https://www.propiedadesprudham.com
+- name: Domingo Propiedades
+  preset: generic
+  base: https://domingopropiedades.cl
+- name: Casa Seis
+  preset: generic
+  base: https://casaseis.cl
+- name: San Antonio Abogado (corretaje)
+  preset: generic
+  base: https://sanantonioabogado.cl
+  start:
+  - https://sanantonioabogado.cl
+  - https://sanantonioabogado.cl/corretaje-de-propiedades/
+- name: Raúl Estay Propiedades
+  preset: generic
+  base: https://www.raulestay.cl
+- name: J&P Propiedades
+  preset: generic
+  base: https://www.jyppropiedades.cl
+- name: Link Propiedades
+  preset: generic
+  base: https://www.linkpropiedades.cl
+- name: Propiedades SV
+  preset: generic
+  base: http://www.propiedadessv.cl
+- name: Propiedades ICR
+  preset: generic
+  base: http://propiedadesicr.cl
+- name: Temple Aconcagua
+  preset: generic
+  base: https://templeaconcagua.cl
+- name: PRO LIG
+  preset: generic
+  base: https://prolig.cl
+- name: Tagle y Asociados (TYAS)
+  preset: generic
+  base: https://www.tyas.cl
+- name: Gesprobira
+  preset: generic
+  base: https://gesprobira.cl
+- name: Finster Propiedades
+  preset: generic
+  base: https://www.finsterpropiedades.cl
+- name: Negocia Pro
+  preset: generic
+  base: https://negociapro.cl
+- name: LSV Propiedades
+  preset: generic
+  base: https://www.lsvpropiedades.cl
+- name: Barría Propiedades
+  preset: generic
+  base: https://www.barriapropiedades.cl
+- name: Inmobiland
+  preset: generic
+  base: http://www.inmobiland.cl
+- name: Parcelas Ruta Chile
+  preset: generic
+  base: https://www.parcelasrutachile.cl
+- name: Carvajal & Contreras (CA&CS)
+  preset: generic
+  base: https://www.caycs.cl
+- name: Propiedades Quintay (SAQ)
+  preset: generic
+  base: https://www.saq.cl
+- name: Propiedades Araucaria
+  preset: generic
+  base: http://www.propiedadesaraucaria.cl
+- name: Enki Propiedades
+  preset: generic
+  base: http://www.enkipropiedades.com
+- name: Tobar & Risi Propiedades
+  preset: generic
+  base: https://www.tobarrisipropiedades.cl
+- name: Propiedades CLC
+  preset: generic
+  base: https://www.camilapropiedades.cl
+- name: Alcave Propiedades
+  preset: generic
+  base: https://alcave.cl
+- name: Piedra de Río Propiedades
+  preset: generic
+  base: https://www.piedraderio.cl
+- name: FEGI Gestión Inmobiliaria
+  preset: generic
+  base: https://fegigestioninmobiliaria.cl
+- name: Propiedades AV
+  preset: generic
+  base: https://propiedadesav.cl
+- name: SM Corredores / Vive Curauma
+  preset: generic
+  base: https://smcorredores.cl
+- name: Incasa Propiedades
+  preset: generic
+  base: http://www.incasapropiedades.cl
+- name: Elitte Propiedades
+  preset: generic
+  base: https://www.propiedadesvregion.cl
+- name: Houm
+  preset: generic
+  base: https://houm.com

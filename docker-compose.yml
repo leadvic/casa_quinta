@@ -1,0 +1,54 @@
+name: casaquinta
+
+x-app: &app
+  build: .
+  image: casaquinta:latest
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://${POSTGRES_USER:-casaquinta}:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}@db:5432/${POSTGRES_DB:-casaquinta}
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+  init: true          # reaper de procesos hijos (pool del scraper)
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-casaquinta}
+      POSTGRES_USER: ${POSTGRES_USER:-casaquinta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      TZ: America/Santiago
+    # PostgreSQL 18 guarda los datos en /var/lib/postgresql/18/docker: se monta el directorio padre.
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Frontend + API pública (sin autenticación).
+  web:
+    <<: *app
+    command: ["python", "-m", "app", "web"]
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+
+  # Scraping completo todos los días a las 04:00 (America/Santiago). Logs: docker compose logs -f scraper
+  scraper:
+    <<: *app
+    command: ["python", "-m", "app", "scheduler"]
+    healthcheck:
+      disable: true
+    volumes:
+      - ./config:/app/config:ro   # edita config/sources.yaml sin reconstruir la imagen
+    shm_size: "1gb"               # Chromium necesita /dev/shm amplio
+
+volumes:
+  pgdata:

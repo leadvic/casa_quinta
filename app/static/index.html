@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CasaQuinta · Casas y departamentos en venta en la Región de Valparaíso</title>
+  <meta name="description" content="Buscador de casas y departamentos en venta en la Región de Valparaíso, reuniendo portales y corredoras independientes.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f2a3d'/><path d='M7 17l9-8 9 8v8H7z' fill='%23f4b942'/><rect x='14' y='19' width='4' height='6' fill='%230f2a3d'/></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" data-nav>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><path d="M7 17l9-8 9 8v8H7z" fill="#f4b942"/><rect x="14" y="19" width="4" height="6" fill="currentColor"/></svg>
+    <span>Casa<b>Quinta</b></span>
+  </a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Buscar: vista al mar, Reñaca, piscina…" autocomplete="off" aria-label="Buscar texto">
+  </div>
+  <div class="meta" id="meta" aria-live="polite"></div>
+  <a class="link-fuentes" href="/fuentes" data-nav>Fuentes</a>
+</header>
+
+<main id="app">
+  <aside class="filters" id="filters" aria-label="Filtros">
+    <div class="filters-head">
+      <h2>Filtros</h2>
+      <button class="link" id="clear" type="button">Limpiar</button>
+      <button class="close-filters" id="closeFilters" type="button" aria-label="Cerrar filtros">✕</button>
+    </div>
+
+    <section>
+      <h3>Tipo</h3>
+      <div class="seg" role="group" aria-label="Tipo de propiedad">
+        <label><input type="checkbox" name="tipo" value="casa"><span>Casas</span></label>
+        <label><input type="checkbox" name="tipo" value="departamento"><span>Departamentos</span></label>
+      </div>
+    </section>
+
+    <section>
+      <h3>Precio</h3>
+      <div class="seg small" role="radiogroup" aria-label="Moneda">
+        <label><input type="radio" name="moneda" value="UF" checked><span>UF</span></label>
+        <label><input type="radio" name="moneda" value="CLP"><span>Pesos</span></label>
+      </div>
+      <div class="range">
+        <input id="min" inputmode="numeric" placeholder="Mínimo" aria-label="Precio mínimo">
+        <span>—</span>
+        <input id="max" inputmode="numeric" placeholder="Máximo" aria-label="Precio máximo">
+      </div>
+      <p class="hint" id="priceHint"></p>
+    </section>
+
+    <section>
+      <h3>Comuna</h3>
+      <div class="chips" id="comunaChips"></div>
+      <input id="comunaSearch" type="search" placeholder="Filtrar comunas…" aria-label="Filtrar lista de comunas">
+      <div class="comunas" id="comunas"></div>
+    </section>
+
+    <section class="grid2">
+      <label>Dormitorios
+        <select id="dorm"><option value="">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      </label>
+      <label>Baños
+        <select id="banos"><option value="">Todos</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </label>
+      <label>m² útiles mín.
+        <input id="m2" inputmode="numeric" placeholder="ej. 80">
+      </label>
+    </section>
+
+    <section class="toggles">
+      <label><input type="checkbox" id="mapa"> Solo con ubicación exacta</label>
+      <label><input type="checkbox" id="fotos"> Solo con fotos</label>
+      <label><input type="checkbox" id="multi"> Publicadas por varias corredoras</label>
+    </section>
+  </aside>
+
+  <section class="results" id="results">
+    <div class="toolbar">
+      <button class="open-filters" id="openFilters" type="button">Filtros <span id="filterCount"></span></button>
+      <p id="count" class="count"></p>
+      <div class="toolbar-right">
+        <label class="sort">Ordenar
+          <select id="orden">
+            <option value="recientes">Más recientes</option>
+            <option value="precio_asc">Precio: menor a mayor</option>
+            <option value="precio_desc">Precio: mayor a menor</option>
+            <option value="uf_m2_asc">UF/m² más bajo</option>
+            <option value="m2_desc">Más m²</option>
+            <option value="fuentes">Más fuentes</option>
+          </select>
+        </label>
+        <div class="seg small view" role="radiogroup" aria-label="Vista">
+          <label><input type="radio" name="vista" value="lista" checked><span>Lista</span></label>
+          <label><input type="radio" name="vista" value="mapa"><span>Mapa</span></label>
+        </div>
+      </div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="mapView" class="map-view" hidden></div>
+    <nav id="pager" class="pager" aria-label="Paginación"></nav>
+  </section>
+
+  <section class="sources-page" id="sourcesPage" hidden>
+    <h2>Estado de las fuentes</h2>
+    <p class="hint">Resultado de la última corrida diaria (04:00, hora de Chile) por cada sitio.</p>
+    <div class="table-wrap"><table id="sourcesTable"></table></div>
+  </section>
+</main>
+
+<dialog id="detail" aria-label="Detalle de la propiedad">
+  <button class="dlg-close" id="dlgClose" type="button" aria-label="Cerrar">✕</button>
+  <div id="detailBody"></div>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
