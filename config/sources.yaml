@@ -393,7 +393,7 @@ sources:
   base: https://luzmariacorreapropiedades.cl/sitio
 - name: Karen Propiedades
   preset: wordpress
-  base: https://corredora.karenpropiedades.cl
+  base: https://karenpropiedades.cl
 - name: El Roi Propiedades
   preset: wordpress
   base: https://elroipropiedades.cl
