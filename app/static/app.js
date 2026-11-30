@@ -13,7 +13,7 @@ const state = {
   texto: "", mapa: false, fotos: false, multi: false, orden: "recientes", page: 1, vista: "lista",
 };
 let comunasData = [];
-let map = null, cluster = null, detailMap = null, reqSeq = 0, detailPushed = false, lastListKey = null;
+let map = null, cluster = null, detailMap = null, reqSeq = 0, detailPushed = false, lastListKey = null, mapKey = null;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uf = (v) => (v == null ? "—" : `UF ${fmtUF.format(Number(v))}`);
@@ -232,7 +232,11 @@ async function loadMap(seq) {
     return m;
   });
   cluster.addLayers(markers);
-  if (markers.length) map.fitBounds(cluster.getBounds(), { padding: [30, 30], maxZoom: 14 });
+  const key = apiParams().toString();
+  if (markers.length && key !== mapKey) {
+    map.fitBounds(cluster.getBounds(), { padding: [30, 30], maxZoom: 14 });
+    mapKey = key;
+  }
 }
 
 /* ---------------- detalle ---------------- */
