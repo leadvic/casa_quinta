@@ -39,6 +39,9 @@ services:
     command: ["python", "-m", "app", "web"]
     ports:
       - "${WEB_PORT:-8080}:8080"
+    networks:
+      - default
+      - dokploy-network
 
   # Scraping completo todos los días a las 04:00 (America/Santiago). Logs: docker compose logs -f scraper
   scraper:
@@ -52,3 +55,7 @@ services:
 
 volumes:
   pgdata:
+
+networks:
+  dokploy-network:
+    external: true
