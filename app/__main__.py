@@ -6,6 +6,7 @@
   test-source ID [-n 5]   prueba una fuente sin escribir en la base (muestra ejemplos)
   uf                      consulta la UF de hoy (con respaldo) y la guarda
   migrate                 aplica el esquema
+  thumbs                  genera las miniaturas WebP que falten
   sources                 lista las fuentes configuradas
 """
 from __future__ import annotations
@@ -31,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     tp.add_argument("-n", type=int, default=5, help="máximo de fichas a descargar")
     sub.add_parser("uf")
     sub.add_parser("migrate")
+    sub.add_parser("thumbs")
     sub.add_parser("sources")
     a = ap.parse_args(argv)
 
@@ -67,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
         from . import db
         db.migrate()
         print("ok")
+    elif a.cmd == "thumbs":
+        from . import db, thumbs
+        db.migrate()
+        with db.connect() as conn:
+            print(json.dumps(thumbs.ensure(conn), ensure_ascii=False))
     elif a.cmd == "sources":
         from . import sources
         for s in sources.load(settings.sources_file):

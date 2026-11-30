@@ -184,8 +184,8 @@ function card(p) {
   const specs = [p.bedrooms != null && `${p.bedrooms} dorm.`, p.bathrooms != null && `${p.bathrooms} baños`,
     p.m2_built && `${fmtInt.format(p.m2_built)} m²`].filter(Boolean).map((s) => `<span>${s}</span>`).join("");
   return `<a class="card" href="/propiedad/${p.id}" data-pid="${p.id}">
-    <div class="ph">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
-      <div class="noimg">${p.image ? "Foto no disponible" : "Sin fotos"}</div>
+    <div class="ph">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      <div class="noimg">${p.thumb ? "Foto no disponible" : "Sin fotos"}</div>
       <div class="badges"><span class="badge">${TIPO_LABEL[p.ptype] || p.ptype}</span>
         ${p.source_count > 1 ? `<span class="badge multi">${p.source_count} fuentes</span>` : ""}
         ${p.lat != null ? '<span class="badge pin" title="Ubicación exacta">📍</span>' : ""}</div></div>

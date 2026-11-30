@@ -5,8 +5,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
@@ -107,7 +107,9 @@ def properties(comuna: Multi = [], tipo: Multi = [], moneda: str = "UF",  # noqa
     rows = q(f"""
         SELECT p.id, p.ptype, p.comuna, p.title, p.price_uf, p.price_clp, p.bedrooms, p.bathrooms,
                p.m2_built, p.m2_total, p.images[1] AS image, cardinality(p.images) AS images_count,
-               p.source_count, p.lat, p.lng, p.first_seen
+               p.source_count, p.lat, p.lng, p.first_seen,
+               CASE WHEN p.images[1] IS NULL THEN NULL
+                    ELSE '/thumb/' || p.id || '?v=' || substr(md5(p.images[1]), 1, 8) END AS thumb
         FROM properties p WHERE {where}
         ORDER BY {SORTS.get(orden, SORTS['recientes'])}
         LIMIT %(lim)s OFFSET %(off)s""", {**params, "lim": per, "off": (page - 1) * per})
@@ -133,6 +135,7 @@ def property_detail(pid: int):
         raise HTTPException(404, "Propiedad no encontrada")
     p = rows[0]
     p.pop("search", None)
+    p.pop("thumb", None)
     p["sources"] = q("""
         SELECT s.name AS source, s.preset, l.url, l.price_currency, l.price_value, l.price_uf, l.price_clp,
                l.broker, l.first_seen, l.last_seen, l.title
@@ -140,6 +143,20 @@ def property_detail(pid: int):
         WHERE l.property_id = %(id)s AND l.active
         ORDER BY l.price_uf NULLS LAST, s.name""", {"id": pid})
     return p
+
+
+@app.get("/thumb/{pid}")
+def thumb(pid: int):
+    rows = q("SELECT thumb, images[1] AS image FROM properties WHERE id = %(id)s", {"id": pid})
+    if not rows:
+        raise HTTPException(404, "Propiedad no encontrada")
+    row = rows[0]
+    if row["thumb"]:
+        return Response(row["thumb"], media_type="image/webp",
+                        headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    if row["image"]:
+        return RedirectResponse(row["image"], status_code=307)
+    raise HTTPException(404, "Sin foto")
 
 
 @app.get("/api/comunas")

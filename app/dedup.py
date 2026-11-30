@@ -119,6 +119,8 @@ def rebuild(conn) -> dict:
                 for u in m["images"] or []:
                     if u not in images:
                         images.append(u)
+            image0 = images[0] if images else None
+
             def pick(field):
                 return best[field] if best[field] is not None else next(
                     (m[field] for m in members if m[field] is not None), None)
@@ -147,9 +149,11 @@ def rebuild(conn) -> dict:
                     "description=%(description)s, address=%(address)s, bedrooms=%(bedrooms)s, "
                     "bathrooms=%(bathrooms)s, m2_built=%(m2_built)s, m2_total=%(m2_total)s, "
                     "price_uf=%(price_uf)s, price_clp=%(price_clp)s, lat=%(lat)s, lng=%(lng)s, "
-                    "images=%(images)s, source_count=%(source_count)s, "
+                    "images=%(images)s, "
+                    "thumb=CASE WHEN images[1] IS NOT DISTINCT FROM %(image0)s THEN thumb ELSE NULL END, "
+                    "source_count=%(source_count)s, "
                     "first_seen=LEAST(first_seen, %(first_seen)s), updated_at=now(), active=true "
-                    "WHERE id=%(id)s", {**vals, "id": pid})
+                    "WHERE id=%(id)s", {**vals, "id": pid, "image0": image0})
                 updated += 1
             used_pids.add(pid)
             assign += [(m["id"], pid) for m in members if m["property_id"] != pid]

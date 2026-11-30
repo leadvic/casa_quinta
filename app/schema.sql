@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS properties (
     lat          double precision,
     lng          double precision,
     images       text[] NOT NULL DEFAULT '{}',
+    thumb        bytea,
     source_count integer NOT NULL DEFAULT 1,
     first_seen   timestamptz NOT NULL DEFAULT now(),
     updated_at   timestamptz NOT NULL DEFAULT now(),
@@ -49,6 +50,8 @@ CREATE TABLE IF NOT EXISTS properties (
                                 coalesce(comuna, '') || ' ' || coalesce(left(description, 3000), '')))
     ) STORED
 );
+
+ALTER TABLE properties ADD COLUMN IF NOT EXISTS thumb bytea;
 
 CREATE INDEX IF NOT EXISTS properties_active_comuna ON properties (comuna) WHERE active;
 CREATE INDEX IF NOT EXISTS properties_active_price ON properties (price_uf) WHERE active;

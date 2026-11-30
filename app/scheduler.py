@@ -26,11 +26,26 @@ def next_run(now: dt.datetime, at: str, tz: str) -> dt.datetime:
     return target.astimezone(dt.timezone.utc).astimezone(z)
 
 
+def _thumbs_bg():
+    try:
+        with db.connect() as conn:
+            if not conn.execute("SELECT pg_try_advisory_lock(778) AS ok").fetchone()["ok"]:
+                return
+            try:
+                from . import thumbs
+                thumbs.ensure(conn)
+            finally:
+                conn.execute("SELECT pg_advisory_unlock(778)")
+    except Exception:  # noqa: BLE001 - las miniaturas no deben tumbar el planificador
+        _log.exception("No se pudieron generar las miniaturas")
+
+
 def _safe_run():
     try:
         run_all()
     except Exception:  # noqa: BLE001 - el planificador nunca debe morir
         _log.exception("La corrida de scraping falló con una excepción no controlada")
+    threading.Thread(target=_thumbs_bg, daemon=True).start()
 
 
 def main():
@@ -57,6 +72,8 @@ def main():
     if settings.run_on_start == "always" or (settings.run_on_start == "auto" and n == 0):
         _log.info("Base vacía: se ejecuta una corrida inicial ahora")
         _safe_run()
+    else:
+        threading.Thread(target=_thumbs_bg, daemon=True).start()
     while not _stop.is_set():
         nxt = next_run(dt.datetime.now(dt.timezone.utc), settings.scrape_at, settings.tz)
         _log.info("Próximo scraping: %s (%s)", nxt.strftime("%Y-%m-%d %H:%M"), settings.tz)
